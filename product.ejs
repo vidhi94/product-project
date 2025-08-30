@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Product Form</title>
+</head>
+
+<style>
+  body {
+    background-color: #0d0d0d;
+    color: #f5f5f5;
+  }
+
+  #container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #container form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #container input {
+    margin: 9px;
+    padding: 9px 50px;
+    border-radius: 5px;
+    text-align: center;
+    border: 1px solid #333;
+    background: #1a1a1a;
+    color: #fff;
+    transition: 0.3s;
+  }
+
+  #button {
+    width: 150px;
+    padding: 10px 0;
+    background: linear-gradient(90deg, gold, orange);
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    border-radius: 8px;
+    margin: 15px auto;
+    margin-bottom: 15vh;
+    transition: 0.3s;
+  }
+
+  #button:hover {
+    background: linear-gradient(90deg, orange, gold);
+    transform: scale(1.08);
+  }
+
+  #parent {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    margin-top: 20px;
+    gap: 20px;
+  }
+
+  .image {
+    max-height: 200px;
+    max-width: 200px;
+    display: block;
+    margin: auto;
+    object-fit: contain;
+    margin-bottom: 5vh;
+  }
+
+  .main-div {
+    border: 2px solid gold;
+    background-color: #1a1a1a;
+    padding: 15px;
+    text-align: center;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 6px 15px rgba(234, 233, 232, 0.3);
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+
+  .main-div:hover {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.7);
+    transform: translateY(-6px) scale(1.02);
+  }
+
+  .text {
+    min-height: 60px;
+    margin: auto;
+    margin-bottom: 5vh;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: auto;
+  }
+
+  .btn-delete {
+    width: 120px;
+    padding: 10px 0;
+    background: linear-gradient(90deg, #b71c1c, #e53935);
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    border-radius: 5px;
+    transition: 0.3s;
+  }
+
+  .btn-delete:hover {
+    background: linear-gradient(90deg, #e53935, #b71c1c);
+    box-shadow: 0 0 12px rgba(255, 0, 0, 0.4);
+    transform: scale(1.05);
+  }
+
+  .btn-update {
+    width: 120px;
+    padding: 8px 0;
+    background: linear-gradient(90deg, #1565c0, #1e88e5);
+    background-color: #1976d2;
+    color: #fff;
+    border: none;
+    font-size: 16px;
+    border-radius: 5px;
+  }
+
+  .btn-update:hover {
+    background: linear-gradient(90deg, #1e88e5, #1565c0);
+    box-shadow: 0 0 12px rgba(0, 128, 255, 0.4);
+    transform: scale(1.05);
+  }
+</style>
+
+<body>
+  <div id="container">
+    <h1 style="color: gold"><u>Product Form</u></h1>
+    <form id="form">
+      <input id="title" type="text" placeholder="Enter product name" name="title">
+
+      <input id="price" type="number" placeholder="Enter the price" name="price">
+
+      <input id="description" type="text" placeholder="Enter the description" name="description">
+
+      <input id="img" type="text" placeholder="Enter the image" name="image">
+
+      <button type="submit" id="button">Submit</button>
+
+    </form>
+
+    <div id="parent"></div>
+
+  </div>
+</body>
+
+<script>
+
+  let Add = (product) => {
+    fetch("/products/create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(product)
+    })
+      .then(() => {
+        get()
+      })
+  }
+
+  let Update = (product) => {
+    fetch(`/products/update/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(product)
+    })
+      .then(() => {
+        get()
+      })
+  }
+
+  const handelDelete = (id) => {
+    fetch(`/products/delete/${id}`, {
+      method: "DELETE"
+    })
+      .then(() => {
+        get()
+      })
+  }
+
+  document.getElementById("form").addEventListener("submit", (e) => {
+    e.preventDefault()
+
+    let product = {
+      title: document.getElementById("title").value,
+      price: document.getElementById("price").value,
+      description: document.getElementById("description").value,
+      img: document.getElementById("img").value
+    }
+
+    let button = document.getElementById("button").innerText === "Submit"
+
+    if (button) {
+      Add(product)
+    }
+    else {
+      Update(product)
+    }
+
+    get()
+
+    document.getElementById("form").reset()
+    document.getElementById("button").innerText = "Submit"
+
+  })
+
+  const ui = (res) => {
+    let parent = document.getElementById("parent")
+    parent.innerHTML = ""
+
+    res.map((data) => {
+      let div = document.createElement("div")
+      div.classList.add("main-div")
+
+      let title = document.createElement("h2")
+      title.innerText = data.title
+      title.style.textTransform = "capitalize"
+
+      let price = document.createElement("h3")
+      price.innerText = "₹ " + data.price
+
+      let desc = document.createElement("p")
+      desc.innerText = data.description
+      desc.classList.add("text")
+
+      let image = document.createElement("img")
+      image.src = data.img
+      image.classList.add("image")
+
+      let btnGroup = document.createElement("div")
+      btnGroup.classList.add("btn-group")
+
+      let delbtn = document.createElement("button")
+      delbtn.innerText = "Delete"
+      delbtn.classList.add("btn-delete")
+
+      delbtn.addEventListener("click", () => { handelDelete(data._id) })
+
+      let updatebtn = document.createElement("button")
+      updatebtn.innerText = "Update"
+      updatebtn.classList.add("btn-update")
+
+      updatebtn.addEventListener("click", () => { handelupdate(data) })
+
+      btnGroup.appendChild(delbtn)
+      btnGroup.appendChild(updatebtn)
+
+      div.append(title, price, image, desc, btnGroup)
+      parent.append(div)
+    })
+
+  }
+
+  const handelupdate = (data) => {
+    document.getElementById("title").value = data.title
+    document.getElementById("price").value = data.price
+    document.getElementById("description").value = data.description
+    document.getElementById("img").value = data.img
+
+    document.getElementById("button").innerText = "Update"
+
+    id = data._id
+  }
+
+  let get = async () => {
+    const req = await fetch("/products/")
+    const res = await req.json()
+    ui(res)
+  }
+
+  get()
+
+</script>
+
+</html>
